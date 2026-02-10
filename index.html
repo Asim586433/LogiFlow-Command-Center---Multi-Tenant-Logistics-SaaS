@@ -98,6 +98,111 @@
         .glow-effect {
             box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
         }
+        
+        .facility-marker {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .facility-marker:hover {
+            transform: scale(1.2);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .table-row-highlight {
+            background-color: #eff6ff !important;
+            box-shadow: inset 3px 0 0 #3b82f6;
+        }
+        
+        .route-highlight {
+            filter: drop-shadow(0 0 10px currentColor);
+        }
+        
+        .progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            background-color: #e5e7eb;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        
+        .pagination-btn.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
     </style>
 </head>
 <body class="bg-gray-50">
@@ -113,14 +218,15 @@
         
         <div class="flex items-center space-x-6">
             <!-- Tenant Selector -->
-            <div class="tenant-selector text-white px-4 py-2 rounded-lg flex items-center">
+            <div class="tenant-selector text-white px-4 py-2 rounded-lg flex items-center relative">
                 <i class="fas fa-building mr-2"></i>
-                <select id="tenantSelect" class="bg-transparent text-white outline-none">
+                <select id="tenantSelect" class="bg-transparent text-white outline-none cursor-pointer">
                     <option value="acme-corp">Acme Corporation</option>
                     <option value="global-logistics">Global Logistics Inc.</option>
                     <option value="swift-shippers">Swift Shippers Ltd.</option>
                     <option value="mega-freight">Mega Freight Co.</option>
                 </select>
+                <div id="tenantNotification" class="notification-badge">2</div>
             </div>
             
             <!-- Wallet Balance -->
@@ -128,7 +234,7 @@
                 <div class="flex items-center">
                     <i class="fas fa-wallet mr-2"></i>
                     <span>Credits: <strong id="creditBalance">1,250</strong></span>
-                    <button id="addCreditsBtn" class="ml-3 bg-white text-purple-700 px-2 py-1 rounded text-sm font-semibold hover:bg-gray-100">+ Add</button>
+                    <button id="addCreditsBtn" class="ml-3 bg-white text-purple-700 px-2 py-1 rounded text-sm font-semibold hover:bg-gray-100 transition">+ Add</button>
                 </div>
             </div>
             
@@ -141,7 +247,7 @@
                     <p class="font-semibold text-gray-800">John Doe</p>
                     <p class="text-xs text-gray-500">Admin</p>
                 </div>
-                <button id="logoutBtn" class="text-gray-500 hover:text-gray-700">
+                <button id="logoutBtn" class="text-gray-500 hover:text-gray-700 transition">
                     <i class="fas fa-sign-out-alt"></i>
                 </button>
             </div>
@@ -154,63 +260,80 @@
         <div class="sidebar w-64 bg-white shadow-md min-h-screen py-6">
             <ul class="space-y-2 px-4">
                 <li>
-                    <a href="#dashboard" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-blue-50 text-blue-700 font-semibold">
+                    <a href="#dashboard" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-lg bg-blue-50 text-blue-700 font-semibold">
                         <i class="fas fa-tachometer-alt w-5"></i>
                         <span>Dashboard</span>
                     </a>
                 </li>
                 <li>
-                    <a href="#datahub" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                    <a href="#datahub" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
                         <i class="fas fa-database w-5"></i>
                         <span>Data Hub</span>
                     </a>
                 </li>
                 <li>
-                    <a href="#scenario" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                    <a href="#scenario" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
                         <i class="fas fa-cogs w-5"></i>
                         <span>Scenario Builder</span>
                     </a>
                 </li>
                 <li>
-                    <a href="#optimization" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                    <a href="#optimization" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
                         <i class="fas fa-route w-5"></i>
                         <span>Optimization</span>
                     </a>
                 </li>
                 <li>
-                    <a href="#wallet" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                    <a href="#wallet" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
                         <i class="fas fa-credit-card w-5"></i>
                         <span>Credit Wallet</span>
                     </a>
                 </li>
                 <li>
-                    <a href="#history" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                    <a href="#history" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
                         <i class="fas fa-history w-5"></i>
                         <span>Run History</span>
                     </a>
                 </li>
                 <li class="pt-8">
                     <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold px-4 mb-2">Access Portals</p>
-                    <a href="#rider" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                    <a href="#rider" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
                         <i class="fas fa-motorcycle w-5"></i>
                         <span>Rider Access</span>
                     </a>
-                    <a href="#delivery" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                    <a href="#delivery" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
                         <i class="fas fa-truck w-5"></i>
                         <span>Delivery Boy Access</span>
                     </a>
-                    <a href="#client" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100">
+                    <a href="#client" class="nav-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
                         <i class="fas fa-external-link-alt w-5"></i>
                         <span>Client Web App</span>
                     </a>
                 </li>
             </ul>
+            
+            <!-- System Status -->
+            <div class="mt-8 mx-4 p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm font-semibold text-gray-700 mb-2">System Status</p>
+                <div class="flex items-center text-sm text-gray-600 mb-1">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    <span>Azure SQL: Online</span>
+                </div>
+                <div class="flex items-center text-sm text-gray-600 mb-1">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    <span>Azure Functions: Online</span>
+                </div>
+                <div class="flex items-center text-sm text-gray-600">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    <span>Stripe API: Online</span>
+                </div>
+            </div>
         </div>
         
         <!-- Main Content -->
         <div class="flex-1 p-6">
             <!-- Dashboard Content -->
-            <div id="dashboardContent">
+            <div id="dashboardContent" class="content-section">
                 <div class="mb-8">
                     <h2 class="text-2xl font-bold text-gray-800 mb-2">Logistics Command Center</h2>
                     <p class="text-gray-600">Multi-tenant SaaS dashboard for enterprise logistics optimization</p>
@@ -218,7 +341,7 @@
                 
                 <!-- Stats Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                    <div class="bg-white rounded-xl shadow p-5">
+                    <div class="bg-white rounded-xl shadow p-5 hover:shadow-lg transition">
                         <div class="flex justify-between items-center">
                             <div>
                                 <p class="text-gray-500 text-sm">Total Shipments</p>
@@ -234,7 +357,7 @@
                         </div>
                     </div>
                     
-                    <div class="bg-white rounded-xl shadow p-5">
+                    <div class="bg-white rounded-xl shadow p-5 hover:shadow-lg transition">
                         <div class="flex justify-between items-center">
                             <div>
                                 <p class="text-gray-500 text-sm">Active Routes</p>
@@ -250,7 +373,7 @@
                         </div>
                     </div>
                     
-                    <div class="bg-white rounded-xl shadow p-5">
+                    <div class="bg-white rounded-xl shadow p-5 hover:shadow-lg transition">
                         <div class="flex justify-between items-center">
                             <div>
                                 <p class="text-gray-500 text-sm">Optimization Runs</p>
@@ -266,7 +389,7 @@
                         </div>
                     </div>
                     
-                    <div class="bg-white rounded-xl shadow p-5">
+                    <div class="bg-white rounded-xl shadow p-5 hover:shadow-lg transition">
                         <div class="flex justify-between items-center">
                             <div>
                                 <p class="text-gray-500 text-sm">Credits Used</p>
@@ -290,8 +413,8 @@
                         <div class="flex justify-between items-center mb-4">
                             <h3 class="text-lg font-bold text-gray-800">Route Visualization (Glow-Path)</h3>
                             <div class="flex space-x-2">
-                                <button class="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-semibold">Auto-refresh</button>
-                                <button class="px-3 py-1 bg-gray-100 text-gray-700 rounded-lg text-sm font-semibold">Export</button>
+                                <button id="autoRefreshBtn" class="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-semibold hover:bg-blue-200 transition">Auto-refresh</button>
+                                <button id="exportMapBtn" class="px-3 py-1 bg-gray-100 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-200 transition">Export</button>
                             </div>
                         </div>
                         <div id="map" class="h-96 w-full rounded-lg overflow-hidden"></div>
@@ -318,78 +441,8 @@
                     <!-- Active Jobs Panel -->
                     <div class="bg-white rounded-xl shadow p-5">
                         <h3 class="text-lg font-bold text-gray-800 mb-4">Active Optimization Jobs</h3>
-                        <div class="space-y-4">
-                            <div class="border-l-4 border-blue-500 pl-4 py-3">
-                                <div class="flex justify-between items-center">
-                                    <div>
-                                        <p class="font-semibold">Urban Delivery Optimization</p>
-                                        <p class="text-sm text-gray-500">Job ID: OPT-2023-0892</p>
-                                    </div>
-                                    <span class="status-badge status-running">
-                                        <i class="fas fa-spinner fa-spin mr-1"></i> Running
-                                    </span>
-                                </div>
-                                <div class="mt-2">
-                                    <div class="w-full bg-gray-200 rounded-full h-2">
-                                        <div class="bg-blue-600 h-2 rounded-full" style="width: 65%"></div>
-                                    </div>
-                                    <p class="text-right text-xs text-gray-500 mt-1">65% complete</p>
-                                </div>
-                            </div>
-                            
-                            <div class="border-l-4 border-green-500 pl-4 py-3">
-                                <div class="flex justify-between items-center">
-                                    <div>
-                                        <p class="font-semibold">Regional Distribution</p>
-                                        <p class="text-sm text-gray-500">Job ID: OPT-2023-0891</p>
-                                    </div>
-                                    <span class="status-badge status-completed">
-                                        <i class="fas fa-check-circle mr-1"></i> Completed
-                                    </span>
-                                </div>
-                                <div class="mt-2">
-                                    <div class="w-full bg-gray-200 rounded-full h-2">
-                                        <div class="bg-green-600 h-2 rounded-full" style="width: 100%"></div>
-                                    </div>
-                                    <p class="text-right text-xs text-gray-500 mt-1">Completed 2 hours ago</p>
-                                </div>
-                            </div>
-                            
-                            <div class="border-l-4 border-yellow-500 pl-4 py-3">
-                                <div class="flex justify-between items-center">
-                                    <div>
-                                        <p class="font-semibold">Cross-border Logistics</p>
-                                        <p class="text-sm text-gray-500">Job ID: OPT-2023-0890</p>
-                                    </div>
-                                    <span class="status-badge status-pending">
-                                        <i class="fas fa-clock mr-1"></i> Pending
-                                    </span>
-                                </div>
-                                <div class="mt-2">
-                                    <div class="w-full bg-gray-200 rounded-full h-2">
-                                        <div class="bg-yellow-500 h-2 rounded-full" style="width: 0%"></div>
-                                    </div>
-                                    <p class="text-right text-xs text-gray-500 mt-1">Queue position: 3</p>
-                                </div>
-                            </div>
-                            
-                            <div class="border-l-4 border-red-500 pl-4 py-3">
-                                <div class="flex justify-between items-center">
-                                    <div>
-                                        <p class="font-semibold">Night Shift Optimization</p>
-                                        <p class="text-sm text-gray-500">Job ID: OPT-2023-0889</p>
-                                    </div>
-                                    <span class="status-badge status-failed">
-                                        <i class="fas fa-exclamation-circle mr-1"></i> Failed
-                                    </span>
-                                </div>
-                                <div class="mt-2">
-                                    <div class="w-full bg-gray-200 rounded-full h-2">
-                                        <div class="bg-red-600 h-2 rounded-full" style="width: 45%"></div>
-                                    </div>
-                                    <p class="text-right text-xs text-gray-500 mt-1">Failed at 45% - Data inconsistency</p>
-                                </div>
-                            </div>
+                        <div id="jobsList" class="space-y-4">
+                            <!-- Jobs will be populated here -->
                         </div>
                         
                         <button id="triggerOptimizationBtn" class="mt-6 w-full py-3 bg-gradient-to-r from-blue-600 to-blue-800 text-white font-semibold rounded-lg hover:opacity-90 transition flex items-center justify-center">
@@ -404,11 +457,11 @@
                         <h3 class="text-lg font-bold text-gray-800">Recent Shipments</h3>
                         <div class="flex space-x-2">
                             <div class="relative">
-                                <input type="text" placeholder="Search shipments..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <input type="text" id="searchShipments" placeholder="Search shipments..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
                             </div>
-                            <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200">Filter</button>
-                            <button class="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700">Export</button>
+                            <button id="filterShipmentsBtn" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition">Filter</button>
+                            <button id="exportShipmentsBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition">Export</button>
                         </div>
                     </div>
                     
@@ -416,122 +469,46 @@
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Shipment ID</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Origin</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Destination</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer sort-header" data-sort="id">
+                                        Shipment ID <i class="fas fa-sort ml-1"></i>
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer sort-header" data-sort="origin">
+                                        Origin <i class="fas fa-sort ml-1"></i>
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer sort-header" data-sort="destination">
+                                        Destination <i class="fas fa-sort ml-1"></i>
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer sort-header" data-sort="status">
+                                        Status <i class="fas fa-sort ml-1"></i>
+                                    </th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ETA</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                <tr class="hover:bg-blue-50 cursor-pointer" data-route="route1">
-                                    <td class="px-6 py-4 whitespace-nowrap font-semibold">SH-7890-2345</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">New York Facility</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Boston Distribution</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="status-badge status-completed">Delivered</span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">2023-10-15</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <button class="text-blue-600 hover:text-blue-800 mr-3">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        <button class="text-green-600 hover:text-green-800">
-                                            <i class="fas fa-truck-loading"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-blue-50 cursor-pointer" data-route="route2">
-                                    <td class="px-6 py-4 whitespace-nowrap font-semibold">SH-7890-2346</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Chicago Hub</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Detroit Warehouse</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="status-badge status-running">In Transit</span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">2023-10-18</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <button class="text-blue-600 hover:text-blue-800 mr-3">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        <button class="text-green-600 hover:text-green-800">
-                                            <i class="fas fa-truck-loading"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-blue-50 cursor-pointer" data-route="route3">
-                                    <td class="px-6 py-4 whitespace-nowrap font-semibold">SH-7890-2347</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Los Angeles Port</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Phoenix Center</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="status-badge status-pending">Pending</span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">2023-10-20</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <button class="text-blue-600 hover:text-blue-800 mr-3">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        <button class="text-green-600 hover:text-green-800">
-                                            <i class="fas fa-truck-loading"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-blue-50 cursor-pointer" data-route="route4">
-                                    <td class="px-6 py-4 whitespace-nowrap font-semibold">SH-7890-2348</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Miami Terminal</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Atlanta Hub</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="status-badge status-running">Loading</span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">2023-10-22</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <button class="text-blue-600 hover:text-blue-800 mr-3">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        <button class="text-green-600 hover:text-green-800">
-                                            <i class="fas fa-truck-loading"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-blue-50 cursor-pointer" data-route="route5">
-                                    <td class="px-6 py-4 whitespace-nowrap font-semibold">SH-7890-2349</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Seattle Warehouse</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Portland DC</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="status-badge status-completed">Delivered</span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">2023-10-14</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <button class="text-blue-600 hover:text-blue-800 mr-3">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        <button class="text-green-600 hover:text-green-800">
-                                            <i class="fas fa-truck-loading"></i>
-                                        </button>
-                                    </td>
-                                </tr>
+                            <tbody id="shipmentsTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Table rows will be populated here -->
                             </tbody>
                         </table>
                     </div>
                     
                     <div class="mt-4 flex justify-between items-center">
                         <div class="text-sm text-gray-500">
-                            Showing <span class="font-semibold">1-5</span> of <span class="font-semibold">1,248</span> shipments
+                            Showing <span class="font-semibold" id="showingStart">1</span>-<span class="font-semibold" id="showingEnd">5</span> of <span class="font-semibold" id="totalShipments">1,248</span> shipments
                         </div>
                         <div class="flex space-x-2">
-                            <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Previous</button>
-                            <button class="px-3 py-1 bg-blue-600 text-white rounded-lg">1</button>
-                            <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">2</button>
-                            <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">3</button>
+                            <button id="prevPageBtn" class="pagination-btn px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition">Previous</button>
+                            <button class="pagination-btn px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition active">1</button>
+                            <button class="pagination-btn px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition">2</button>
+                            <button class="pagination-btn px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition">3</button>
                             <span class="px-3 py-1">...</span>
-                            <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Next</button>
+                            <button id="nextPageBtn" class="pagination-btn px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition">Next</button>
                         </div>
                     </div>
                 </div>
             </div>
             
-            <!-- Data Hub Content (Hidden by default) -->
-            <div id="datahubContent" class="hidden">
+            <!-- Data Hub Content -->
+            <div id="datahubContent" class="content-section hidden">
                 <div class="mb-8">
                     <h2 class="text-2xl font-bold text-gray-800 mb-2">Data Hub</h2>
                     <p class="text-gray-600">Upload and manage your logistics data</p>
@@ -567,7 +544,11 @@
                             </ul>
                         </div>
                         
-                        <button id="uploadShipmentsBtn" class="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">
+                        <div class="progress-bar mb-4 hidden" id="shipmentsProgressBar">
+                            <div class="progress-fill bg-blue-600" style="width: 0%"></div>
+                        </div>
+                        
+                        <button id="uploadShipmentsBtn" class="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
                             Upload Shipments
                         </button>
                     </div>
@@ -601,7 +582,11 @@
                             </ul>
                         </div>
                         
-                        <button id="uploadFacilitiesBtn" class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700">
+                        <div class="progress-bar mb-4 hidden" id="facilitiesProgressBar">
+                            <div class="progress-fill bg-green-600" style="width: 0%"></div>
+                        </div>
+                        
+                        <button id="uploadFacilitiesBtn" class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
                             Upload Facilities
                         </button>
                     </div>
@@ -635,7 +620,11 @@
                             </ul>
                         </div>
                         
-                        <button id="uploadProductsBtn" class="w-full py-3 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700">
+                        <div class="progress-bar mb-4 hidden" id="productsProgressBar">
+                            <div class="progress-fill bg-purple-600" style="width: 0%"></div>
+                        </div>
+                        
+                        <button id="uploadProductsBtn" class="w-full py-3 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
                             Upload Products
                         </button>
                     </div>
@@ -643,7 +632,12 @@
                 
                 <!-- Data Preview -->
                 <div class="bg-white rounded-xl shadow p-6 mt-8">
-                    <h3 class="text-xl font-bold text-gray-800 mb-4">Data Preview</h3>
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">Data Preview</h3>
+                        <button id="refreshPreviewBtn" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition">
+                            <i class="fas fa-sync-alt mr-2"></i> Refresh
+                        </button>
+                    </div>
                     <div class="border border-gray-200 rounded-lg overflow-hidden">
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
@@ -655,43 +649,8 @@
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap font-semibold">SH-7890-2345</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">New York</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Boston</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">450</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="text-green-600 font-semibold">Valid</span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap font-semibold">SH-7890-2346</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Chicago</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Detroit</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">320</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="text-green-600 font-semibold">Valid</span>
-                                    </td>
-                                </tr>
-                                <tr class="bg-red-50">
-                                    <td class="px-6 py-4 whitespace-nowrap font-semibold">SH-7890-2347</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Los Angeles</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Phoenix</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">-50</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="text-red-600 font-semibold">Invalid Weight</span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap font-semibold">SH-7890-2348</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Miami</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">Atlanta</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">780</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="text-green-600 font-semibold">Valid</span>
-                                    </td>
-                                </tr>
+                            <tbody id="previewTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Preview rows will be populated here -->
                             </tbody>
                         </table>
                     </div>
@@ -701,8 +660,8 @@
                 </div>
             </div>
             
-            <!-- Wallet Content (Hidden by default) -->
-            <div id="walletContent" class="hidden">
+            <!-- Wallet Content -->
+            <div id="walletContent" class="content-section hidden">
                 <div class="mb-8">
                     <h2 class="text-2xl font-bold text-gray-800 mb-2">Credit Wallet</h2>
                     <p class="text-gray-600">Manage your optimization credits</p>
@@ -740,7 +699,7 @@
                         <p class="text-gray-600 mb-6">Select a credit package to purchase</p>
                         
                         <div class="space-y-4">
-                            <div class="border border-gray-200 rounded-lg p-4 hover:border-blue-500 cursor-pointer">
+                            <div class="credit-package border border-gray-200 rounded-lg p-4 hover:border-blue-500 cursor-pointer transition" data-credits="500" data-price="99">
                                 <div class="flex justify-between items-center">
                                     <div>
                                         <p class="font-bold text-lg">Starter Pack</p>
@@ -753,7 +712,7 @@
                                 </div>
                             </div>
                             
-                            <div class="border-2 border-blue-500 rounded-lg p-4 bg-blue-50 cursor-pointer">
+                            <div class="credit-package border-2 border-blue-500 rounded-lg p-4 bg-blue-50 cursor-pointer transition" data-credits="1500" data-price="249">
                                 <div class="flex justify-between items-center">
                                     <div>
                                         <p class="font-bold text-lg">Business Pack</p>
@@ -769,7 +728,7 @@
                                 </div>
                             </div>
                             
-                            <div class="border border-gray-200 rounded-lg p-4 hover:border-blue-500 cursor-pointer">
+                            <div class="credit-package border border-gray-200 rounded-lg p-4 hover:border-blue-500 cursor-pointer transition" data-credits="5000" data-price="749">
                                 <div class="flex justify-between items-center">
                                     <div>
                                         <p class="font-bold text-lg">Enterprise Pack</p>
@@ -785,7 +744,7 @@
                                 </div>
                             </div>
                             
-                            <div class="border border-gray-200 rounded-lg p-4 hover:border-blue-500 cursor-pointer">
+                            <div class="credit-package border border-gray-200 rounded-lg p-4 hover:border-blue-500 cursor-pointer transition" data-credits="custom" data-price="0">
                                 <div class="flex justify-between items-center">
                                     <div>
                                         <p class="font-bold text-lg">Custom Pack</p>
@@ -799,7 +758,7 @@
                             </div>
                         </div>
                         
-                        <button id="purchaseCreditsBtn" class="mt-6 w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold rounded-lg hover:opacity-90">
+                        <button id="purchaseCreditsBtn" class="mt-6 w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold rounded-lg hover:opacity-90 transition">
                             Purchase 1,500 Credits ($249)
                         </button>
                     </div>
@@ -808,82 +767,19 @@
                     <div class="bg-white rounded-xl shadow p-6">
                         <h3 class="text-xl font-bold text-gray-800 mb-4">Recent Transactions</h3>
                         
-                        <div class="space-y-4">
-                            <div class="border-l-4 border-green-500 pl-4 py-3">
-                                <div class="flex justify-between">
-                                    <div>
-                                        <p class="font-semibold">Credits Purchase</p>
-                                        <p class="text-sm text-gray-500">Oct 10, 2023</p>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="font-bold text-green-600">+1,500</p>
-                                        <p class="text-sm text-gray-500">$249.00</p>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="border-l-4 border-red-500 pl-4 py-3">
-                                <div class="flex justify-between">
-                                    <div>
-                                        <p class="font-semibold">Optimization Run</p>
-                                        <p class="text-sm text-gray-500">Oct 8, 2023</p>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="font-bold text-red-600">-50</p>
-                                        <p class="text-sm text-gray-500">Job ID: OPT-2023-0887</p>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="border-l-4 border-red-500 pl-4 py-3">
-                                <div class="flex justify-between">
-                                    <div>
-                                        <p class="font-semibold">Optimization Run</p>
-                                        <p class="text-sm text-gray-500">Oct 5, 2023</p>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="font-bold text-red-600">-50</p>
-                                        <p class="text-sm text-gray-500">Job ID: OPT-2023-0886</p>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="border-l-4 border-green-500 pl-4 py-3">
-                                <div class="flex justify-between">
-                                    <div>
-                                        <p class="font-semibold">Credits Purchase</p>
-                                        <p class="text-sm text-gray-500">Oct 1, 2023</p>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="font-bold text-green-600">+500</p>
-                                        <p class="text-sm text-gray-500">$99.00</p>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="border-l-4 border-red-500 pl-4 py-3">
-                                <div class="flex justify-between">
-                                    <div>
-                                        <p class="font-semibold">Optimization Run</p>
-                                        <p class="text-sm text-gray-500">Sep 28, 2023</p>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="font-bold text-red-600">-50</p>
-                                        <p class="text-sm text-gray-500">Job ID: OPT-2023-0885</p>
-                                    </div>
-                                </div>
-                            </div>
+                        <div id="transactionsList" class="space-y-4">
+                            <!-- Transactions will be populated here -->
                         </div>
                         
-                        <button class="mt-6 w-full py-2 border border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-50">
+                        <button id="viewAllTransactionsBtn" class="mt-6 w-full py-2 border border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-50 transition">
                             View All Transactions
                         </button>
                     </div>
                 </div>
             </div>
             
-            <!-- Access Portals Content (Hidden by default) -->
-            <div id="accessPortalsContent" class="hidden">
+            <!-- Access Portals Content -->
+            <div id="accessPortalsContent" class="content-section hidden">
                 <div class="mb-8">
                     <h2 class="text-2xl font-bold text-gray-800 mb-2">Access Portals</h2>
                     <p class="text-gray-600">Multi-tenant access points for different user roles</p>
@@ -891,7 +787,7 @@
                 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <!-- Rider Access -->
-                    <div class="bg-white rounded-xl shadow p-6">
+                    <div class="bg-white rounded-xl shadow p-6 hover:shadow-lg transition">
                         <div class="flex items-center mb-6">
                             <div class="w-14 h-14 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
                                 <i class="fas fa-motorcycle text-blue-600 text-2xl"></i>
@@ -939,13 +835,13 @@
                             </div>
                         </div>
                         
-                        <button class="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">
+                        <button id="launchRiderPortalBtn" class="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition">
                             Launch Rider Portal
                         </button>
                     </div>
                     
                     <!-- Delivery Boy Access -->
-                    <div class="bg-white rounded-xl shadow p-6">
+                    <div class="bg-white rounded-xl shadow p-6 hover:shadow-lg transition">
                         <div class="flex items-center mb-6">
                             <div class="w-14 h-14 bg-green-100 rounded-lg flex items-center justify-center mr-4">
                                 <i class="fas fa-truck text-green-600 text-2xl"></i>
@@ -993,13 +889,13 @@
                             </div>
                         </div>
                         
-                        <button class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700">
+                        <button id="launchDeliveryPortalBtn" class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition">
                             Launch Delivery Portal
                         </button>
                     </div>
                     
                     <!-- Client Web App -->
-                    <div class="bg-white rounded-xl shadow p-6">
+                    <div class="bg-white rounded-xl shadow p-6 hover:shadow-lg transition">
                         <div class="flex items-center mb-6">
                             <div class="w-14 h-14 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
                                 <i class="fas fa-external-link-alt text-purple-600 text-2xl"></i>
@@ -1039,7 +935,7 @@
                         <div class="border border-gray-200 rounded-lg p-4 mb-6">
                             <p class="text-sm text-gray-600 mb-2">White-labeled for this tenant:</p>
                             <div class="flex items-center">
-                                <img src="https://via.placeholder.com/40x40/8b5cf6/FFFFFF?text=AC" alt="Acme Logo" class="w-10 h-10 rounded-lg mr-3">
+                                <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center text-white font-bold mr-3">AC</div>
                                 <div>
                                     <p class="font-semibold">Acme Corporation</p>
                                     <p class="text-sm text-gray-500">Branded client portal</p>
@@ -1047,7 +943,7 @@
                             </div>
                         </div>
                         
-                        <button class="w-full py-3 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700">
+                        <button id="launchClientPortalBtn" class="w-full py-3 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition">
                             Launch Client Web App
                         </button>
                     </div>
@@ -1097,127 +993,212 @@
     
     <!-- Modals -->
     <!-- Add Credits Modal -->
-    <div id="addCreditsModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-xl bg-white">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-xl font-bold text-gray-800">Purchase Credits</h3>
-                <button id="closeCreditsModal" class="text-gray-500 hover:text-gray-700">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <div class="mb-6">
-                <p class="text-gray-600 mb-4">Add credits to your wallet for optimization runs.</p>
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-semibold mb-2">Credit Amount</label>
-                    <input type="number" min="100" value="1500" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <div id="addCreditsModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Purchase Credits</h3>
+                    <button id="closeCreditsModal" class="text-gray-500 hover:text-gray-700 transition">
+                        <i class="fas fa-times"></i>
+                    </button>
                 </div>
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-semibold mb-2">Payment Method</label>
-                    <div class="border border-gray-300 rounded-lg p-3">
-                        <div class="flex items-center">
-                            <i class="fab fa-cc-stripe text-blue-600 text-2xl mr-3"></i>
-                            <div>
-                                <p class="font-semibold">Stripe Payment</p>
-                                <p class="text-sm text-gray-500">Secure credit card payment</p>
+                <div class="mb-6">
+                    <p class="text-gray-600 mb-4">Add credits to your wallet for optimization runs.</p>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-semibold mb-2">Credit Amount</label>
+                        <input type="number" id="creditAmount" min="100" value="1500" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-semibold mb-2">Payment Method</label>
+                        <div class="border border-gray-300 rounded-lg p-3">
+                            <div class="flex items-center">
+                                <i class="fab fa-cc-stripe text-blue-600 text-2xl mr-3"></i>
+                                <div>
+                                    <p class="font-semibold">Stripe Payment</p>
+                                    <p class="text-sm text-gray-500">Secure credit card payment</p>
+                                </div>
                             </div>
                         </div>
                     </div>
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-700">Credits:</span>
+                            <span class="font-bold" id="modalCredits">1,500</span>
+                        </div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-700">Unit Price:</span>
+                            <span class="font-bold" id="modalUnitPrice">$0.166</span>
+                        </div>
+                        <div class="flex justify-between border-t pt-2">
+                            <span class="text-gray-700 font-bold">Total:</span>
+                            <span class="text-xl font-bold" id="modalTotal">$249.00</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="bg-blue-50 p-4 rounded-lg">
-                    <div class="flex justify-between mb-2">
-                        <span class="text-gray-700">Credits:</span>
-                        <span class="font-bold">1,500</span>
-                    </div>
-                    <div class="flex justify-between mb-2">
-                        <span class="text-gray-700">Unit Price:</span>
-                        <span class="font-bold">$0.166</span>
-                    </div>
-                    <div class="flex justify-between border-t pt-2">
-                        <span class="text-gray-700 font-bold">Total:</span>
-                        <span class="text-xl font-bold">$249.00</span>
-                    </div>
+                <div class="flex justify-end space-x-3">
+                    <button id="cancelPurchaseBtn" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">Cancel</button>
+                    <button id="confirmPurchaseBtn" class="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-semibold hover:opacity-90 transition">Purchase Now</button>
                 </div>
-            </div>
-            <div class="flex justify-end space-x-3">
-                <button id="cancelPurchaseBtn" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Cancel</button>
-                <button id="confirmPurchaseBtn" class="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-semibold hover:opacity-90">Purchase Now</button>
             </div>
         </div>
     </div>
     
     <!-- Optimization Trigger Modal -->
-    <div id="optimizationModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-xl bg-white">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-xl font-bold text-gray-800">Trigger Optimization</h3>
-                <button id="closeOptimizationModal" class="text-gray-500 hover:text-gray-700">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <div class="mb-6">
-                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-4">
-                    <div class="flex">
-                        <i class="fas fa-exclamation-triangle text-yellow-600 mt-1 mr-3"></i>
-                        <div>
-                            <p class="font-semibold text-yellow-800">Cost: 50 Credits</p>
-                            <p class="text-sm text-yellow-700">This optimization run will deduct 50 credits from your wallet.</p>
+    <div id="optimizationModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Trigger Optimization</h3>
+                    <button id="closeOptimizationModal" class="text-gray-500 hover:text-gray-700 transition">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="mb-6">
+                    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-4">
+                        <div class="flex">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 mt-1 mr-3"></i>
+                            <div>
+                                <p class="font-semibold text-yellow-800">Cost: 50 Credits</p>
+                                <p class="text-sm text-yellow-700">This optimization run will deduct 50 credits from your wallet.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-semibold mb-2">Optimization Type</label>
+                        <select id="optimizationType" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option>Route Optimization</option>
+                            <option>Load Balancing</option>
+                            <option>Multi-Stop Sequencing</option>
+                            <option>Time Window Optimization</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-semibold mb-2">Priority</label>
+                        <div class="flex space-x-4">
+                            <label class="flex items-center">
+                                <input type="radio" name="priority" value="standard" class="mr-2" checked>
+                                <span>Standard</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="priority" value="high" class="mr-2">
+                                <span>High (2x cost)</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <div class="flex items-center">
+                            <i class="fas fa-bolt text-blue-600 mr-3"></i>
+                            <div>
+                                <p class="font-semibold">Azure Function Trigger</p>
+                                <p class="text-sm text-gray-600">This will trigger an Azure Function to process the optimization.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
-                
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-semibold mb-2">Optimization Type</label>
-                    <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option>Route Optimization</option>
-                        <option>Load Balancing</option>
-                        <option>Multi-Stop Sequencing</option>
-                        <option>Time Window Optimization</option>
-                    </select>
+                <div class="flex justify-end space-x-3">
+                    <button id="cancelOptimizationBtn" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">Cancel</button>
+                    <button id="confirmOptimizationBtn" class="px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg font-semibold hover:opacity-90 transition">Trigger Optimization</button>
                 </div>
-                
-                <div class="mb-4">
-                    <label class="block text-gray-700 text-sm font-semibold mb-2">Priority</label>
-                    <div class="flex space-x-4">
-                        <label class="flex items-center">
-                            <input type="radio" name="priority" class="mr-2" checked>
-                            <span>Standard</span>
-                        </label>
-                        <label class="flex items-center">
-                            <input type="radio" name="priority" class="mr-2">
-                            <span>High (2x cost)</span>
-                        </label>
-                    </div>
-                </div>
-                
-                <div class="bg-blue-50 p-4 rounded-lg">
-                    <div class="flex items-center">
-                        <i class="fas fa-bolt text-blue-600 mr-3"></i>
-                        <div>
-                            <p class="font-semibold">Azure Function Trigger</p>
-                            <p class="text-sm text-gray-600">This will trigger an Azure Function to process the optimization.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="flex justify-end space-x-3">
-                <button id="cancelOptimizationBtn" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Cancel</button>
-                <button id="confirmOptimizationBtn" class="px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg font-semibold hover:opacity-90">Trigger Optimization</button>
             </div>
         </div>
     </div>
     
     <!-- Job Status Update Toast -->
-    <div id="statusToast" class="hidden fixed bottom-4 right-4 bg-green-600 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm">
+    <div id="statusToast" class="toast">
         <div class="flex items-center">
             <i class="fas fa-check-circle text-xl mr-3"></i>
             <div>
-                <p class="font-semibold">Optimization Job Started</p>
-                <p class="text-sm opacity-90">Job ID: OPT-2023-0893 is now running.</p>
+                <p class="font-semibold" id="toastTitle">Optimization Job Started</p>
+                <p class="text-sm opacity-90" id="toastMessage">Job ID: OPT-2023-0893 is now running.</p>
             </div>
         </div>
     </div>
 
     <script>
+        // Application State
+        const appState = {
+            currentTenant: 'acme-corp',
+            credits: 1250,
+            currentPage: 1,
+            totalPages: 10,
+            sortField: 'id',
+            sortDirection: 'asc',
+            activeRoute: null,
+            autoRefreshInterval: null,
+            jobs: [],
+            shipments: [],
+            transactions: [],
+            selectedCreditPackage: {
+                credits: 1500,
+                price: 249,
+                unitPrice: 0.166
+            }
+        };
+
+        // Initialize Data
+        function initializeData() {
+            // Initialize jobs
+            appState.jobs = [
+                {
+                    id: 'OPT-2023-0892',
+                    name: 'Urban Delivery Optimization',
+                    status: 'running',
+                    progress: 65,
+                    timestamp: '2023-10-15 14:30'
+                },
+                {
+                    id: 'OPT-2023-0891',
+                    name: 'Regional Distribution',
+                    status: 'completed',
+                    progress: 100,
+                    timestamp: '2023-10-15 12:15'
+                },
+                {
+                    id: 'OPT-2023-0890',
+                    name: 'Cross-border Logistics',
+                    status: 'pending',
+                    progress: 0,
+                    timestamp: '2023-10-15 10:45'
+                },
+                {
+                    id: 'OPT-2023-0889',
+                    name: 'Night Shift Optimization',
+                    status: 'failed',
+                    progress: 45,
+                    timestamp: '2023-10-14 22:30'
+                }
+            ];
+
+            // Initialize shipments
+            appState.shipments = [
+                { id: 'SH-7890-2345', origin: 'New York Facility', destination: 'Boston Distribution', status: 'Delivered', eta: '2023-10-15', weight: 450, route: 'route1' },
+                { id: 'SH-7890-2346', origin: 'Chicago Hub', destination: 'Detroit Warehouse', status: 'In Transit', eta: '2023-10-18', weight: 320, route: 'route2' },
+                { id: 'SH-7890-2347', origin: 'Los Angeles Port', destination: 'Phoenix Center', status: 'Pending', eta: '2023-10-20', weight: 780, route: 'route3' },
+                { id: 'SH-7890-2348', origin: 'Miami Terminal', destination: 'Atlanta Hub', status: 'Loading', eta: '2023-10-22', weight: 560, route: 'route4' },
+                { id: 'SH-7890-2349', origin: 'Seattle Warehouse', destination: 'Portland DC', status: 'Delivered', eta: '2023-10-14', weight: 890, route: 'route5' }
+            ];
+
+            // Initialize transactions
+            appState.transactions = [
+                { type: 'purchase', amount: 1500, description: 'Credits Purchase', date: 'Oct 10, 2023', price: 249 },
+                { type: 'usage', amount: -50, description: 'Optimization Run', date: 'Oct 8, 2023', jobId: 'OPT-2023-0887' },
+                { type: 'usage', amount: -50, description: 'Optimization Run', date: 'Oct 5, 2023', jobId: 'OPT-2023-0886' },
+                { type: 'purchase', amount: 500, description: 'Credits Purchase', date: 'Oct 1, 2023', price: 99 },
+                { type: 'usage', amount: -50, description: 'Optimization Run', date: 'Sep 28, 2023', jobId: 'OPT-2023-0885' }
+            ];
+
+            // Initialize preview data
+            appState.previewData = [
+                { id: 'SH-7890-2345', origin: 'New York', destination: 'Boston', weight: 450, status: 'Valid' },
+                { id: 'SH-7890-2346', origin: 'Chicago', destination: 'Detroit', weight: 320, status: 'Valid' },
+                { id: 'SH-7890-2347', origin: 'Los Angeles', destination: 'Phoenix', weight: -50, status: 'Invalid Weight' },
+                { id: 'SH-7890-2348', origin: 'Miami', destination: 'Atlanta', weight: 780, status: 'Valid' }
+            ];
+        }
+
         // Mapbox initialization
         mapboxgl.accessToken = 'pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4M29iazA2Z2gycXA4N2pmbDZmangifQ.-g_vE53SD2WrJ6tFX7QHmA';
         
@@ -1225,37 +1206,37 @@
         const map = new mapboxgl.Map({
             container: 'map',
             style: 'mapbox://styles/mapbox/light-v10',
-            center: [-98.5795, 39.8283], // Center of US
+            center: [-98.5795, 39.8283],
             zoom: 3.5
         });
         
         // Add navigation controls
         map.addControl(new mapboxgl.NavigationControl());
         
-        // Define route coordinates (simulated routes)
+        // Define route coordinates
         const routes = {
             route1: {
-                coordinates: [[-74.006, 40.7128], [-71.0589, 42.3601]], // NY to Boston
+                coordinates: [[-74.006, 40.7128], [-71.0589, 42.3601]],
                 color: '#3b82f6',
                 width: 4
             },
             route2: {
-                coordinates: [[-87.6298, 41.8781], [-83.0458, 42.3314]], // Chicago to Detroit
+                coordinates: [[-87.6298, 41.8781], [-83.0458, 42.3314]],
                 color: '#10b981',
                 width: 4
             },
             route3: {
-                coordinates: [[-118.2437, 34.0522], [-112.0740, 33.4484]], // LA to Phoenix
+                coordinates: [[-118.2437, 34.0522], [-112.0740, 33.4484]],
                 color: '#8b5cf6',
                 width: 4
             },
             route4: {
-                coordinates: [[-80.1918, 25.7617], [-84.3880, 33.7490]], // Miami to Atlanta
+                coordinates: [[-80.1918, 25.7617], [-84.3880, 33.7490]],
                 color: '#f59e0b',
                 width: 4
             },
             route5: {
-                coordinates: [[-122.3321, 47.6062], [-122.6765, 45.5231]], // Seattle to Portland
+                coordinates: [[-122.3321, 47.6062], [-122.6765, 45.5231]],
                 color: '#ef4444',
                 width: 4
             }
@@ -1263,340 +1244,789 @@
         
         // Facility markers
         const facilities = [
-            {name: "New York Facility", coordinates: [-74.006, 40.7128], color: "#ef4444"},
-            {name: "Boston Distribution", coordinates: [-71.0589, 42.3601], color: "#ef4444"},
-            {name: "Chicago Hub", coordinates: [-87.6298, 41.8781], color: "#ef4444"},
-            {name: "Detroit Warehouse", coordinates: [-83.0458, 42.3314], color: "#ef4444"},
-            {name: "Los Angeles Port", coordinates: [-118.2437, 34.0522], color: "#ef4444"},
-            {name: "Phoenix Center", coordinates: [-112.0740, 33.4484], color: "#ef4444"},
-            {name: "Miami Terminal", coordinates: [-80.1918, 25.7617], color: "#ef4444"},
-            {name: "Atlanta Hub", coordinates: [-84.3880, 33.7490], color: "#ef4444"},
-            {name: "Seattle Warehouse", coordinates: [-122.3321, 47.6062], color: "#ef4444"},
-            {name: "Portland DC", coordinates: [-122.6765, 45.5231], color: "#ef4444"}
+            { name: "New York Facility", coordinates: [-74.006, 40.7128], color: "#ef4444" },
+            { name: "Boston Distribution", coordinates: [-71.0589, 42.3601], color: "#ef4444" },
+            { name: "Chicago Hub", coordinates: [-87.6298, 41.8781], color: "#ef4444" },
+            { name: "Detroit Warehouse", coordinates: [-83.0458, 42.3314], color: "#ef4444" },
+            { name: "Los Angeles Port", coordinates: [-118.2437, 34.0522], color: "#ef4444" },
+            { name: "Phoenix Center", coordinates: [-112.0740, 33.4484], color: "#ef4444" },
+            { name: "Miami Terminal", coordinates: [-80.1918, 25.7617], color: "#ef4444" },
+            { name: "Atlanta Hub", coordinates: [-84.3880, 33.7490], color: "#ef4444" },
+            { name: "Seattle Warehouse", coordinates: [-122.3321, 47.6062], color: "#ef4444" },
+            { name: "Portland DC", coordinates: [-122.6765, 45.5231], color: "#ef4444" }
         ];
         
-        // Draw routes and facilities when map loads
-        map.on('load', () => {
-            // Add facilities as markers
-            facilities.forEach(facility => {
-                const el = document.createElement('div');
-                el.className = 'facility-marker';
-                el.innerHTML = '<i class="fas fa-warehouse" style="color: ' + facility.color + '; font-size: 24px;"></i>';
+        // Initialize map features
+        function initializeMap() {
+            map.on('load', () => {
+                // Add facilities as markers
+                facilities.forEach(facility => {
+                    const el = document.createElement('div');
+                    el.className = 'facility-marker';
+                    el.innerHTML = `<i class="fas fa-warehouse" style="color: ${facility.color}; font-size: 24px;"></i>`;
+                    
+                    const marker = new mapboxgl.Marker(el)
+                        .setLngLat(facility.coordinates)
+                        .setPopup(new mapboxgl.Popup({ offset: 25 })
+                        .setHTML(`<h3 class="font-bold">${facility.name}</h3><p class="text-sm">Facility Location</p>`))
+                        .addTo(map);
+                    
+                    el.addEventListener('mouseenter', () => {
+                        marker.togglePopup();
+                    });
+                    
+                    el.addEventListener('mouseleave', () => {
+                        marker.togglePopup();
+                    });
+                });
                 
-                new mapboxgl.Marker(el)
-                    .setLngLat(facility.coordinates)
-                    .setPopup(new mapboxgl.Popup({ offset: 25 })
-                    .setHTML(`<h3>${facility.name}</h3>`))
-                    .addTo(map);
-            });
-            
-            // Draw route lines
-            Object.keys(routes).forEach(routeId => {
-                const route = routes[routeId];
-                
-                // Add a source for the route
-                map.addSource(routeId, {
-                    'type': 'geojson',
-                    'data': {
-                        'type': 'Feature',
-                        'properties': {},
-                        'geometry': {
-                            'type': 'LineString',
-                            'coordinates': route.coordinates
+                // Draw route lines
+                Object.keys(routes).forEach(routeId => {
+                    const route = routes[routeId];
+                    
+                    map.addSource(routeId, {
+                        'type': 'geojson',
+                        'data': {
+                            'type': 'Feature',
+                            'properties': {},
+                            'geometry': {
+                                'type': 'LineString',
+                                'coordinates': route.coordinates
+                            }
                         }
-                    }
-                });
-                
-                // Add a layer for the route line
-                map.addLayer({
-                    'id': routeId,
-                    'type': 'line',
-                    'source': routeId,
-                    'layout': {
-                        'line-join': 'round',
-                        'line-cap': 'round'
-                    },
-                    'paint': {
-                        'line-color': route.color,
-                        'line-width': route.width,
-                        'line-opacity': 0.7
-                    }
-                });
-                
-                // Add glow effect
-                map.addLayer({
-                    'id': routeId + '-glow',
-                    'type': 'line',
-                    'source': routeId,
-                    'layout': {
-                        'line-join': 'round',
-                        'line-cap': 'round'
-                    },
-                    'paint': {
-                        'line-color': route.color,
-                        'line-width': route.width + 4,
-                        'line-opacity': 0.2,
-                        'line-blur': 1
-                    }
+                    });
+                    
+                    map.addLayer({
+                        'id': routeId,
+                        'type': 'line',
+                        'source': routeId,
+                        'layout': {
+                            'line-join': 'round',
+                            'line-cap': 'round'
+                        },
+                        'paint': {
+                            'line-color': route.color,
+                            'line-width': route.width,
+                            'line-opacity': 0.7
+                        }
+                    });
+                    
+                    map.addLayer({
+                        'id': routeId + '-glow',
+                        'type': 'line',
+                        'source': routeId,
+                        'layout': {
+                            'line-join': 'round',
+                            'line-cap': 'round'
+                        },
+                        'paint': {
+                            'line-color': route.color,
+                            'line-width': route.width + 4,
+                            'line-opacity': 0.2,
+                            'line-blur': 1
+                        }
+                    });
                 });
             });
-        });
-        
-        // Sidebar navigation
-        document.querySelectorAll('.sidebar a').forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                
-                // Update active state
-                document.querySelectorAll('.sidebar a').forEach(a => {
-                    a.classList.remove('bg-blue-50', 'text-blue-700', 'font-semibold');
-                    a.classList.add('text-gray-700', 'hover:bg-gray-100');
-                });
-                
-                this.classList.remove('text-gray-700', 'hover:bg-gray-100');
-                this.classList.add('bg-blue-50', 'text-blue-700', 'font-semibold');
-                
-                // Show appropriate content
-                const target = this.getAttribute('href').substring(1);
-                
-                // Hide all content sections
-                document.querySelectorAll('[id$="Content"]').forEach(section => {
-                    section.classList.add('hidden');
-                });
-                
-                // Handle access portals separately
-                if (target === 'rider' || target === 'delivery' || target === 'client') {
-                    document.getElementById('accessPortalsContent').classList.remove('hidden');
-                } else if (target === 'datahub') {
-                    document.getElementById('datahubContent').classList.remove('hidden');
-                } else if (target === 'wallet') {
-                    document.getElementById('walletContent').classList.remove('hidden');
-                } else {
-                    document.getElementById('dashboardContent').classList.remove('hidden');
+        }
+
+        // UI Rendering Functions
+        function renderJobsList() {
+            const jobsList = document.getElementById('jobsList');
+            if (!jobsList) return;
+            
+            jobsList.innerHTML = appState.jobs.map(job => `
+                <div class="border-l-4 ${getStatusColor(job.status)} pl-4 py-3 job-item" data-job-id="${job.id}">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="font-semibold">${job.name}</p>
+                            <p class="text-sm text-gray-500">Job ID: ${job.id}</p>
+                        </div>
+                        <span class="status-badge status-${job.status}">
+                            ${getStatusIcon(job.status)} ${job.status.charAt(0).toUpperCase() + job.status.slice(1)}
+                        </span>
+                    </div>
+                    <div class="mt-2">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="${getProgressColor(job.status)} h-2 rounded-full" style="width: ${job.progress}%"></div>
+                        </div>
+                        <p class="text-right text-xs text-gray-500 mt-1">
+                            ${job.status === 'completed' ? 'Completed' : job.status === 'failed' ? 'Failed at ' + job.progress + '%' : job.progress + '% complete'}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderShipmentsTable() {
+            const tableBody = document.getElementById('shipmentsTableBody');
+            if (!tableBody) return;
+            
+            let sortedShipments = [...appState.shipments];
+            
+            // Apply sorting
+            sortedShipments.sort((a, b) => {
+                if (appState.sortField === 'id') {
+                    return appState.sortDirection === 'asc' 
+                        ? a.id.localeCompare(b.id)
+                        : b.id.localeCompare(a.id);
+                } else if (appState.sortField === 'origin') {
+                    return appState.sortDirection === 'asc'
+                        ? a.origin.localeCompare(b.origin)
+                        : b.origin.localeCompare(a.origin);
+                } else if (appState.sortField === 'destination') {
+                    return appState.sortDirection === 'asc'
+                        ? a.destination.localeCompare(b.destination)
+                        : b.destination.localeCompare(a.destination);
+                } else if (appState.sortField === 'status') {
+                    return appState.sortDirection === 'asc'
+                        ? a.status.localeCompare(b.status)
+                        : b.status.localeCompare(a.status);
                 }
-            });
-        });
-        
-        // File upload dropzone functionality
-        const dropzones = ['shipmentsDropzone', 'facilitiesDropzone', 'productsDropzone'];
-        
-        dropzones.forEach(dropzoneId => {
-            const dropzone = document.getElementById(dropzoneId);
-            const fileInput = document.getElementById(dropzoneId.replace('Dropzone', 'File'));
-            
-            dropzone.addEventListener('click', () => {
-                fileInput.click();
+                return 0;
             });
             
-            dropzone.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                dropzone.classList.add('dragover', 'glow-effect');
-            });
+            tableBody.innerHTML = sortedShipments.map((shipment, index) => `
+                <tr class="hover:bg-blue-50 cursor-pointer shipment-row ${appState.activeRoute === shipment.route ? 'table-row-highlight' : ''}" 
+                    data-route="${shipment.route}" data-index="${index}">
+                    <td class="px-6 py-4 whitespace-nowrap font-semibold">${shipment.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${shipment.origin}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${shipment.destination}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="status-badge ${getStatusClass(shipment.status)}">
+                            ${shipment.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">${shipment.eta}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <button class="view-shipment-btn text-blue-600 hover:text-blue-800 mr-3 transition" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="accept-load-btn text-green-600 hover:text-green-800 transition" title="Accept Load">
+                            <i class="fas fa-truck-loading"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
             
-            dropzone.addEventListener('dragleave', () => {
-                dropzone.classList.remove('dragover', 'glow-effect');
-            });
+            // Update pagination info
+            document.getElementById('showingStart').textContent = 1;
+            document.getElementById('showingEnd').textContent = sortedShipments.length;
+            document.getElementById('totalShipments').textContent = '1,248';
+        }
+
+        function renderTransactionsList() {
+            const transactionsList = document.getElementById('transactionsList');
+            if (!transactionsList) return;
             
-            dropzone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                dropzone.classList.remove('dragover', 'glow-effect');
-                
-                if (e.dataTransfer.files.length) {
-                    fileInput.files = e.dataTransfer.files;
-                    // Simulate upload feedback
-                    dropzone.innerHTML = `
-                        <i class="fas fa-check-circle text-4xl text-green-500 mb-4"></i>
-                        <p class="font-semibold text-gray-700 mb-1">File ready for upload</p>
-                        <p class="text-gray-500 text-sm">${e.dataTransfer.files[0].name}</p>
-                        <p class="text-gray-400 text-xs mt-2">Click "Upload" to process</p>
-                    `;
-                }
-            });
+            transactionsList.innerHTML = appState.transactions.map(transaction => `
+                <div class="border-l-4 ${transaction.type === 'purchase' ? 'border-green-500' : 'border-red-500'} pl-4 py-3">
+                    <div class="flex justify-between">
+                        <div>
+                            <p class="font-semibold">${transaction.description}</p>
+                            <p class="text-sm text-gray-500">${transaction.date}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold ${transaction.type === 'purchase' ? 'text-green-600' : 'text-red-600'}">
+                                ${transaction.type === 'purchase' ? '+' : ''}${transaction.amount}
+                            </p>
+                            <p class="text-sm text-gray-500">
+                                ${transaction.type === 'purchase' ? '$' + transaction.price : 'Job ID: ' + transaction.jobId}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPreviewTable() {
+            const previewBody = document.getElementById('previewTableBody');
+            if (!previewBody) return;
             
-            fileInput.addEventListener('change', () => {
-                if (fileInput.files.length) {
-                    dropzone.innerHTML = `
-                        <i class="fas fa-check-circle text-4xl text-green-500 mb-4"></i>
-                        <p class="font-semibold text-gray-700 mb-1">File ready for upload</p>
-                        <p class="text-gray-500 text-sm">${fileInput.files[0].name}</p>
-                        <p class="text-gray-400 text-xs mt-2">Click "Upload" to process</p>
-                    `;
-                }
-            });
-        });
-        
-        // Upload buttons
-        document.getElementById('uploadShipmentsBtn').addEventListener('click', () => {
-            alert('Shipments data upload simulated. In production, this would send to Azure SQL via API.');
-        });
-        
-        document.getElementById('uploadFacilitiesBtn').addEventListener('click', () => {
-            alert('Facilities data upload simulated. In production, this would send to Azure SQL via API.');
-        });
-        
-        document.getElementById('uploadProductsBtn').addEventListener('click', () => {
-            alert('Products data upload simulated. In production, this would send to Azure SQL via API.');
-        });
-        
-        // Credit wallet functionality
-        document.getElementById('addCreditsBtn').addEventListener('click', () => {
-            document.getElementById('addCreditsModal').classList.remove('hidden');
-        });
-        
-        document.getElementById('closeCreditsModal').addEventListener('click', () => {
-            document.getElementById('addCreditsModal').classList.add('hidden');
-        });
-        
-        document.getElementById('cancelPurchaseBtn').addEventListener('click', () => {
-            document.getElementById('addCreditsModal').classList.add('hidden');
-        });
-        
-        document.getElementById('confirmPurchaseBtn').addEventListener('click', () => {
-            const currentBalance = parseInt(document.getElementById('creditBalance').textContent.replace(/,/g, ''));
-            const newBalance = currentBalance + 1500;
-            document.getElementById('creditBalance').textContent = newBalance.toLocaleString();
-            document.getElementById('walletBalance').textContent = newBalance.toLocaleString();
-            
-            document.getElementById('addCreditsModal').classList.add('hidden');
-            
-            // Show success message
+            previewBody.innerHTML = appState.previewData.map(item => `
+                <tr class="${item.status.includes('Invalid') ? 'bg-red-50' : ''}">
+                    <td class="px-6 py-4 whitespace-nowrap font-semibold">${item.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${item.origin}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${item.destination}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${item.weight}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="${item.status === 'Valid' ? 'text-green-600' : 'text-red-600'} font-semibold">
+                            ${item.status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Utility Functions
+        function getStatusColor(status) {
+            switch(status) {
+                case 'running': return 'border-blue-500';
+                case 'completed': return 'border-green-500';
+                case 'pending': return 'border-yellow-500';
+                case 'failed': return 'border-red-500';
+                default: return 'border-gray-500';
+            }
+        }
+
+        function getStatusIcon(status) {
+            switch(status) {
+                case 'running': return '<i class="fas fa-spinner fa-spin mr-1"></i>';
+                case 'completed': return '<i class="fas fa-check-circle mr-1"></i>';
+                case 'pending': return '<i class="fas fa-clock mr-1"></i>';
+                case 'failed': return '<i class="fas fa-exclamation-circle mr-1"></i>';
+                default: return '';
+            }
+        }
+
+        function getProgressColor(status) {
+            switch(status) {
+                case 'running': return 'bg-blue-600';
+                case 'completed': return 'bg-green-600';
+                case 'pending': return 'bg-yellow-500';
+                case 'failed': return 'bg-red-600';
+                default: return 'bg-gray-500';
+            }
+        }
+
+        function getStatusClass(status) {
+            if (status.includes('Delivered')) return 'status-completed';
+            if (status.includes('Transit') || status.includes('Loading')) return 'status-running';
+            if (status.includes('Pending')) return 'status-pending';
+            return 'status-pending';
+        }
+
+        function showToast(title, message, type = 'success') {
             const toast = document.getElementById('statusToast');
-            toast.querySelector('p').textContent = 'Credits Added Successfully';
-            toast.querySelector('p + p').textContent = '1,500 credits added to your wallet.';
-            toast.classList.remove('hidden', 'bg-green-600');
-            toast.classList.add('bg-blue-600');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
             
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            // Set color based on type
+            toast.className = 'toast';
+            if (type === 'success') {
+                toast.classList.add('bg-green-600');
+            } else if (type === 'error') {
+                toast.classList.add('bg-red-600');
+            } else if (type === 'info') {
+                toast.classList.add('bg-blue-600');
+            }
+            
+            toast.classList.add('show');
+            
+            // Auto hide after 3 seconds
             setTimeout(() => {
-                toast.classList.add('hidden');
+                toast.classList.remove('show');
             }, 3000);
-        });
-        
-        // Optimization trigger
-        document.getElementById('triggerOptimizationBtn').addEventListener('click', () => {
-            document.getElementById('optimizationModal').classList.remove('hidden');
-        });
-        
-        document.getElementById('closeOptimizationModal').addEventListener('click', () => {
-            document.getElementById('optimizationModal').classList.add('hidden');
-        });
-        
-        document.getElementById('cancelOptimizationBtn').addEventListener('click', () => {
-            document.getElementById('optimizationModal').classList.add('hidden');
-        });
-        
-        document.getElementById('confirmOptimizationBtn').addEventListener('click', () => {
-            // Deduct credits
-            const currentBalance = parseInt(document.getElementById('creditBalance').textContent.replace(/,/g, ''));
-            const newBalance = currentBalance - 50;
-            document.getElementById('creditBalance').textContent = newBalance.toLocaleString();
-            document.getElementById('walletBalance').textContent = newBalance.toLocaleString();
+        }
+
+        function updateCreditBalance(change) {
+            appState.credits += change;
+            document.getElementById('creditBalance').textContent = appState.credits.toLocaleString();
+            document.getElementById('walletBalance').textContent = appState.credits.toLocaleString();
+        }
+
+        function highlightRoute(routeId) {
+            // Remove previous highlight
+            if (appState.activeRoute) {
+                map.setPaintProperty(appState.activeRoute, 'line-opacity', 0.7);
+                map.setPaintProperty(appState.activeRoute, 'line-width', 4);
+                map.setPaintProperty(appState.activeRoute + '-glow', 'line-opacity', 0.2);
+            }
             
-            // Add to job list
-            const jobsPanel = document.querySelector('.bg-white.rounded-xl.shadow.p-5 .space-y-4');
-            const newJob = document.createElement('div');
-            newJob.className = 'border-l-4 border-blue-500 pl-4 py-3';
-            newJob.innerHTML = `
-                <div class="flex justify-between items-center">
-                    <div>
-                        <p class="font-semibold">New Optimization Job</p>
-                        <p class="text-sm text-gray-500">Job ID: OPT-2023-0893</p>
-                    </div>
-                    <span class="status-badge status-running">
-                        <i class="fas fa-spinner fa-spin mr-1"></i> Running
-                    </span>
-                </div>
-                <div class="mt-2">
-                    <div class="w-full bg-gray-200 rounded-full h-2">
-                        <div class="bg-blue-600 h-2 rounded-full" style="width: 10%"></div>
-                    </div>
-                    <p class="text-right text-xs text-gray-500 mt-1">10% complete</p>
-                </div>
-            `;
-            jobsPanel.prepend(newJob);
+            // Apply new highlight
+            if (routeId && routes[routeId]) {
+                map.setPaintProperty(routeId, 'line-opacity', 1);
+                map.setPaintProperty(routeId, 'line-width', 6);
+                map.setPaintProperty(routeId + '-glow', 'line-opacity', 0.4);
+                appState.activeRoute = routeId;
+            }
+        }
+
+        function simulateFileUpload(progressBarId, buttonId) {
+            const progressBar = document.getElementById(progressBarId);
+            const button = document.getElementById(buttonId);
             
-            // Simulate progress
-            let progress = 10;
+            progressBar.classList.remove('hidden');
+            button.disabled = true;
+            
+            let progress = 0;
             const interval = setInterval(() => {
                 progress += 10;
-                newJob.querySelector('.bg-blue-600').style.width = `${progress}%`;
-                newJob.querySelector('.text-right.text-xs').textContent = `${progress}% complete`;
+                progressBar.querySelector('.progress-fill').style.width = `${progress}%`;
                 
                 if (progress >= 100) {
                     clearInterval(interval);
-                    newJob.querySelector('.status-badge').className = 'status-badge status-completed';
-                    newJob.querySelector('.status-badge').innerHTML = '<i class="fas fa-check-circle mr-1"></i> Completed';
-                    newJob.querySelector('.bg-blue-600').classList.remove('bg-blue-600');
-                    newJob.querySelector('.bg-blue-600').classList.add('bg-green-600');
-                    newJob.querySelector('.text-right.text-xs').textContent = 'Completed just now';
+                    setTimeout(() => {
+                        progressBar.classList.add('hidden');
+                        button.disabled = false;
+                        showToast('Upload Complete', 'File uploaded successfully and validated.');
+                    }, 500);
                 }
-            }, 1000);
+            }, 200);
+        }
+
+        // Event Handlers
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Update active state
+                    document.querySelectorAll('.nav-link').forEach(a => {
+                        a.classList.remove('bg-blue-50', 'text-blue-700', 'font-semibold');
+                        a.classList.add('text-gray-700', 'hover:bg-gray-100');
+                    });
+                    
+                    this.classList.remove('text-gray-700', 'hover:bg-gray-100');
+                    this.classList.add('bg-blue-50', 'text-blue-700', 'font-semibold');
+                    
+                    // Show appropriate content
+                    const target = this.getAttribute('href').substring(1);
+                    document.querySelectorAll('.content-section').forEach(section => {
+                        section.classList.add('hidden');
+                    });
+                    
+                    if (target === 'datahub') {
+                        document.getElementById('datahubContent').classList.remove('hidden');
+                    } else if (target === 'wallet') {
+                        document.getElementById('walletContent').classList.remove('hidden');
+                    } else if (['rider', 'delivery', 'client'].includes(target)) {
+                        document.getElementById('accessPortalsContent').classList.remove('hidden');
+                    } else {
+                        document.getElementById('dashboardContent').classList.remove('hidden');
+                    }
+                });
+            });
+
+            // Tenant Selector
+            document.getElementById('tenantSelect').addEventListener('change', function() {
+                appState.currentTenant = this.value;
+                const tenantName = this.options[this.selectedIndex].text;
+                showToast('Tenant Switched', `Now viewing data for ${tenantName}. RLS filters applied.`, 'info');
+                
+                // Update notification badge
+                const badge = document.getElementById('tenantNotification');
+                badge.textContent = Math.floor(Math.random() * 5) + 1;
+            });
+
+            // Credit Wallet
+            document.getElementById('addCreditsBtn').addEventListener('click', () => {
+                document.getElementById('addCreditsModal').classList.add('active');
+            });
+
+            document.getElementById('purchaseCreditsBtn').addEventListener('click', () => {
+                document.getElementById('addCreditsModal').classList.add('active');
+            });
+
+            document.querySelectorAll('.credit-package').forEach(packageEl => {
+                packageEl.addEventListener('click', function() {
+                    document.querySelectorAll('.credit-package').forEach(p => {
+                        p.classList.remove('border-2', 'border-blue-500', 'bg-blue-50');
+                        p.classList.add('border', 'border-gray-200');
+                    });
+                    
+                    this.classList.remove('border', 'border-gray-200');
+                    this.classList.add('border-2', 'border-blue-500', 'bg-blue-50');
+                    
+                    const credits = parseInt(this.dataset.credits);
+                    const price = parseInt(this.dataset.price);
+                    
+                    if (credits && price) {
+                        appState.selectedCreditPackage = {
+                            credits,
+                            price,
+                            unitPrice: price / credits
+                        };
+                        
+                        document.getElementById('purchaseCreditsBtn').textContent = 
+                            `Purchase ${credits.toLocaleString()} Credits ($${price})`;
+                        
+                        // Update modal
+                        document.getElementById('creditAmount').value = credits;
+                        document.getElementById('modalCredits').textContent = credits.toLocaleString();
+                        document.getElementById('modalUnitPrice').textContent = `$${(price/credits).toFixed(3)}`;
+                        document.getElementById('modalTotal').textContent = `$${price}`;
+                    }
+                });
+            });
+
+            // Modal Controls
+            document.getElementById('closeCreditsModal').addEventListener('click', () => {
+                document.getElementById('addCreditsModal').classList.remove('active');
+            });
+
+            document.getElementById('cancelPurchaseBtn').addEventListener('click', () => {
+                document.getElementById('addCreditsModal').classList.remove('active');
+            });
+
+            document.getElementById('confirmPurchaseBtn').addEventListener('click', () => {
+                const credits = appState.selectedCreditPackage.credits;
+                updateCreditBalance(credits);
+                
+                // Add transaction
+                appState.transactions.unshift({
+                    type: 'purchase',
+                    amount: credits,
+                    description: 'Credits Purchase',
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                    price: appState.selectedCreditPackage.price
+                });
+                
+                renderTransactionsList();
+                document.getElementById('addCreditsModal').classList.remove('active');
+                showToast('Credits Added', `${credits.toLocaleString()} credits added to your wallet.`);
+            });
+
+            // Optimization
+            document.getElementById('triggerOptimizationBtn').addEventListener('click', () => {
+                document.getElementById('optimizationModal').classList.add('active');
+            });
+
+            document.getElementById('closeOptimizationModal').addEventListener('click', () => {
+                document.getElementById('optimizationModal').classList.remove('active');
+            });
+
+            document.getElementById('cancelOptimizationBtn').addEventListener('click', () => {
+                document.getElementById('optimizationModal').classList.remove('active');
+            });
+
+            document.getElementById('confirmOptimizationBtn').addEventListener('click', () => {
+                const optimizationType = document.getElementById('optimizationType').value;
+                const priority = document.querySelector('input[name="priority"]:checked').value;
+                const cost = priority === 'high' ? 100 : 50;
+                
+                if (appState.credits < cost) {
+                    showToast('Insufficient Credits', `You need ${cost} credits to run this optimization.`, 'error');
+                    return;
+                }
+                
+                // Deduct credits
+                updateCreditBalance(-cost);
+                
+                // Create new job
+                const jobId = `OPT-2023-${String(appState.jobs.length + 1089).padStart(4, '0')}`;
+                const newJob = {
+                    id: jobId,
+                    name: `${optimizationType} Job`,
+                    status: 'running',
+                    progress: 0,
+                    timestamp: new Date().toISOString()
+                };
+                
+                appState.jobs.unshift(newJob);
+                renderJobsList();
+                
+                // Add transaction
+                appState.transactions.unshift({
+                    type: 'usage',
+                    amount: -cost,
+                    description: 'Optimization Run',
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                    jobId: jobId
+                });
+                
+                renderTransactionsList();
+                document.getElementById('optimizationModal').classList.remove('active');
+                
+                // Simulate job progress
+                simulateJobProgress(jobId);
+                showToast('Optimization Started', `Job ${jobId} is now running.`, 'success');
+            });
+
+            // Shipments Table
+            document.querySelectorAll('.sort-header').forEach(header => {
+                header.addEventListener('click', function() {
+                    const field = this.dataset.sort;
+                    
+                    if (appState.sortField === field) {
+                        appState.sortDirection = appState.sortDirection === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        appState.sortField = field;
+                        appState.sortDirection = 'asc';
+                    }
+                    
+                    // Update sort indicators
+                    document.querySelectorAll('.sort-header i').forEach(icon => {
+                        icon.className = 'fas fa-sort ml-1';
+                    });
+                    
+                    const icon = this.querySelector('i');
+                    icon.className = appState.sortDirection === 'asc' 
+                        ? 'fas fa-sort-up ml-1' 
+                        : 'fas fa-sort-down ml-1';
+                    
+                    renderShipmentsTable();
+                });
+            });
+
+            // Table row interactions
+            document.addEventListener('click', function(e) {
+                // Shipment row hover
+                if (e.target.closest('.shipment-row')) {
+                    const row = e.target.closest('.shipment-row');
+                    const routeId = row.dataset.route;
+                    
+                    document.querySelectorAll('.shipment-row').forEach(r => {
+                        r.classList.remove('table-row-highlight');
+                    });
+                    
+                    row.classList.add('table-row-highlight');
+                    highlightRoute(routeId);
+                }
+                
+                // View shipment button
+                if (e.target.closest('.view-shipment-btn')) {
+                    const row = e.target.closest('.shipment-row');
+                    const shipmentId = row.querySelector('td:first-child').textContent;
+                    showToast('Shipment Details', `Viewing details for ${shipmentId}`, 'info');
+                }
+                
+                // Accept load button
+                if (e.target.closest('.accept-load-btn')) {
+                    const row = e.target.closest('.shipment-row');
+                    const shipmentId = row.querySelector('td:first-child').textContent;
+                    showToast('Load Accepted', `Load ${shipmentId} has been accepted and assigned.`, 'success');
+                }
+            });
+
+            // File Uploads
+            const dropzones = ['shipmentsDropzone', 'facilitiesDropzone', 'productsDropzone'];
             
-            document.getElementById('optimizationModal').classList.add('hidden');
+            dropzones.forEach(dropzoneId => {
+                const dropzone = document.getElementById(dropzoneId);
+                const fileInput = document.getElementById(dropzoneId.replace('Dropzone', 'File'));
+                const uploadBtn = document.getElementById(dropzoneId.replace('Dropzone', 'Btn'));
+                
+                dropzone.addEventListener('click', () => {
+                    fileInput.click();
+                });
+                
+                dropzone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropzone.classList.add('dragover', 'glow-effect');
+                });
+                
+                dropzone.addEventListener('dragleave', () => {
+                    dropzone.classList.remove('dragover', 'glow-effect');
+                });
+                
+                dropzone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropzone.classList.remove('dragover', 'glow-effect');
+                    
+                    if (e.dataTransfer.files.length) {
+                        handleFileSelect(e.dataTransfer.files[0], dropzone);
+                    }
+                });
+                
+                fileInput.addEventListener('change', () => {
+                    if (fileInput.files.length) {
+                        handleFileSelect(fileInput.files[0], dropzone);
+                    }
+                });
+                
+                if (uploadBtn) {
+                    uploadBtn.addEventListener('click', () => {
+                        const progressBarId = dropzoneId.replace('Dropzone', 'ProgressBar');
+                        simulateFileUpload(progressBarId, uploadBtn.id);
+                    });
+                }
+            });
+
+            // Map Controls
+            document.getElementById('autoRefreshBtn').addEventListener('click', function() {
+                if (appState.autoRefreshInterval) {
+                    clearInterval(appState.autoRefreshInterval);
+                    appState.autoRefreshInterval = null;
+                    this.textContent = 'Auto-refresh';
+                    this.classList.remove('bg-blue-600', 'text-white');
+                    this.classList.add('bg-blue-100', 'text-blue-700');
+                    showToast('Auto-refresh Disabled', 'Map will no longer auto-refresh.', 'info');
+                } else {
+                    appState.autoRefreshInterval = setInterval(() => {
+                        showToast('Map Refreshed', 'Route data has been updated.', 'info');
+                    }, 10000);
+                    this.textContent = 'Stop Refresh';
+                    this.classList.remove('bg-blue-100', 'text-blue-700');
+                    this.classList.add('bg-blue-600', 'text-white');
+                    showToast('Auto-refresh Enabled', 'Map will refresh every 10 seconds.', 'success');
+                }
+            });
+
+            document.getElementById('exportMapBtn').addEventListener('click', () => {
+                showToast('Export Started', 'Map data export in progress...', 'info');
+                setTimeout(() => {
+                    showToast('Export Complete', 'Map data exported successfully.', 'success');
+                }, 1500);
+            });
+
+            // Export Shipments
+            document.getElementById('exportShipmentsBtn').addEventListener('click', () => {
+                showToast('Export Started', 'Preparing shipment data for export...', 'info');
+                setTimeout(() => {
+                    showToast('Export Complete', 'Shipment data exported as CSV.', 'success');
+                }, 2000);
+            });
+
+            // Search Shipments
+            document.getElementById('searchShipments').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                if (searchTerm.length > 2) {
+                    showToast('Searching', `Filtering shipments for "${searchTerm}"`, 'info');
+                }
+            });
+
+            // Refresh Preview
+            document.getElementById('refreshPreviewBtn').addEventListener('click', () => {
+                showToast('Preview Refreshed', 'Data preview has been updated.', 'success');
+                renderPreviewTable();
+            });
+
+            // View All Transactions
+            document.getElementById('viewAllTransactionsBtn').addEventListener('click', () => {
+                showToast('Loading Transactions', 'Loading all transaction history...', 'info');
+            });
+
+            // Portal Launches
+            document.getElementById('launchRiderPortalBtn').addEventListener('click', () => {
+                showToast('Rider Portal', 'Opening rider portal in new window...', 'info');
+            });
+
+            document.getElementById('launchDeliveryPortalBtn').addEventListener('click', () => {
+                showToast('Delivery Portal', 'Opening delivery portal in new window...', 'info');
+            });
+
+            document.getElementById('launchClientPortalBtn').addEventListener('click', () => {
+                showToast('Client Portal', 'Opening client web app in new window...', 'info');
+            });
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                if (confirm('Are you sure you want to logout? All unsaved changes will be lost.')) {
+                    showToast('Logged Out', 'You have been successfully logged out.', 'info');
+                    setTimeout(() => {
+                        alert('Session terminated. Multi-tenant context cleared.');
+                    }, 1000);
+                }
+            });
+
+            // Pagination
+            document.getElementById('prevPageBtn').addEventListener('click', () => {
+                if (appState.currentPage > 1) {
+                    appState.currentPage--;
+                    updatePagination();
+                }
+            });
+
+            document.getElementById('nextPageBtn').addEventListener('click', () => {
+                if (appState.currentPage < appState.totalPages) {
+                    appState.currentPage++;
+                    updatePagination();
+                }
+            });
+
+            document.querySelectorAll('.pagination-btn').forEach(btn => {
+                if (!btn.id) {
+                    btn.addEventListener('click', function() {
+                        const pageNum = parseInt(this.textContent);
+                        if (!isNaN(pageNum)) {
+                            appState.currentPage = pageNum;
+                            updatePagination();
+                        }
+                    });
+                }
+            });
+        }
+
+        // Helper Functions
+        function handleFileSelect(file, dropzone) {
+            const fileName = file.name;
+            const fileSize = (file.size / 1024 / 1024).toFixed(2); // MB
             
-            // Show success message
-            const toast = document.getElementById('statusToast');
-            toast.querySelector('p').textContent = 'Optimization Job Started';
-            toast.querySelector('p + p').textContent = 'Job ID: OPT-2023-0893 is now running.';
-            toast.classList.remove('hidden', 'bg-blue-600');
-            toast.classList.add('bg-green-600');
+            dropzone.innerHTML = `
+                <i class="fas fa-file-alt text-4xl text-blue-500 mb-4"></i>
+                <p class="font-semibold text-gray-700 mb-1">${fileName}</p>
+                <p class="text-gray-500 text-sm">${fileSize} MB</p>
+                <p class="text-gray-400 text-xs mt-2">Ready for upload</p>
+            `;
             
+            showToast('File Selected', `${fileName} is ready for upload.`, 'info');
+        }
+
+        function simulateJobProgress(jobId) {
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                
+                // Update job in state
+                const jobIndex = appState.jobs.findIndex(j => j.id === jobId);
+                if (jobIndex !== -1) {
+                    appState.jobs[jobIndex].progress = progress;
+                    
+                    // Check for completion or failure
+                    if (progress >= 100) {
+                        appState.jobs[jobIndex].status = 'completed';
+                        clearInterval(interval);
+                        showToast('Optimization Complete', `Job ${jobId} has completed successfully.`, 'success');
+                    } else if (progress >= 75 && Math.random() < 0.1) {
+                        // 10% chance of failure at 75% progress
+                        appState.jobs[jobIndex].status = 'failed';
+                        clearInterval(interval);
+                        showToast('Optimization Failed', `Job ${jobId} failed at ${progress}% progress.`, 'error');
+                    }
+                    
+                    renderJobsList();
+                } else {
+                    clearInterval(interval);
+                }
+            }, 500);
+        }
+
+        function updatePagination() {
+            document.querySelectorAll('.pagination-btn').forEach(btn => {
+                const pageNum = parseInt(btn.textContent);
+                if (!isNaN(pageNum)) {
+                    btn.classList.remove('active');
+                    if (pageNum === appState.currentPage) {
+                        btn.classList.add('active');
+                    }
+                }
+            });
+            
+            // Update showing range
+            const start = (appState.currentPage - 1) * 5 + 1;
+            const end = Math.min(appState.currentPage * 5, 1248);
+            document.getElementById('showingStart').textContent = start;
+            document.getElementById('showingEnd').textContent = end;
+            
+            showToast('Page Changed', `Now viewing page ${appState.currentPage}`, 'info');
+        }
+
+        // Initialize Application
+        function init() {
+            initializeData();
+            initializeMap();
+            renderJobsList();
+            renderShipmentsTable();
+            renderTransactionsList();
+            renderPreviewTable();
+            setupEventListeners();
+            
+            // Set default active navigation
+            document.querySelector('.nav-link[href="#dashboard"]').classList.add('bg-blue-50', 'text-blue-700', 'font-semibold');
+            
+            // Show welcome toast
             setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 3000);
-        });
-        
-        // Table row selection highlighting
-        document.querySelectorAll('tbody tr').forEach(row => {
-            row.addEventListener('mouseenter', function() {
-                const routeId = this.getAttribute('data-route');
-                if (routeId && routes[routeId]) {
-                    // Highlight route on map
-                    map.setPaintProperty(routeId, 'line-opacity', 1);
-                    map.setPaintProperty(routeId, 'line-width', 6);
-                    map.setPaintProperty(routeId + '-glow', 'line-opacity', 0.4);
-                }
-            });
-            
-            row.addEventListener('mouseleave', function() {
-                const routeId = this.getAttribute('data-route');
-                if (routeId && routes[routeId]) {
-                    // Unhighlight route on map
-                    map.setPaintProperty(routeId, 'line-opacity', 0.7);
-                    map.setPaintProperty(routeId, 'line-width', 4);
-                    map.setPaintProperty(routeId + '-glow', 'line-opacity', 0.2);
-                }
-            });
-        });
-        
-        // Accept Load buttons
-        document.querySelectorAll('.fa-truck-loading').forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.stopPropagation();
-                const shipmentId = this.closest('tr').querySelector('td:first-child').textContent;
-                alert(`Load acceptance workflow triggered for ${shipmentId}. In production, this would call a backend API to execute stored procedures.`);
-            });
-        });
-        
-        // Purchase credits from wallet page
-        document.getElementById('purchaseCreditsBtn').addEventListener('click', () => {
-            document.getElementById('addCreditsModal').classList.remove('hidden');
-        });
-        
-        // Tenant selector
-        document.getElementById('tenantSelect').addEventListener('change', function() {
-            const tenant = this.value;
-            alert(`Tenant switched to ${this.options[this.selectedIndex].text}. Row-Level Security filters now applied for this tenant.`);
-        });
-        
-        // Logout button
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            if (confirm('Are you sure you want to logout?')) {
-                alert('User logged out. Multi-tenant session cleared.');
-            }
-        });
-        
-        // Initialize dashboard as active
-        document.querySelector('.sidebar a[href="#dashboard"]').classList.add('bg-blue-50', 'text-blue-700', 'font-semibold');
+                showToast('Welcome to LogiFlow Command', 'Multi-tenant logistics SaaS dashboard loaded successfully.', 'success');
+            }, 1000);
+        }
+
+        // Start the application
+        document.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 </html>
